@@ -1,0 +1,51 @@
+name: Test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  bazel:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian stable x64
+            runner: ubuntu-latest
+            container: debian:stable
+          - name: Debian stable arm64
+            runner: ubuntu-24.04-arm
+            container: debian:stable
+          - name: Windows x64
+            runner: windows-latest
+          - name: Windows arm64
+            runner: windows-11-arm
+          - name: macOS x64
+            runner: macos-26-intel
+          - name: macOS arm64
+            runner: macos-latest
+
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    steps:
+      - name: Install Debian build tools
+        if: matrix.container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl git patch unzip zip
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-version: v1.31.0
+
+      - name: Run Bazel tests
+        if: runner.os != 'Windows'
+        run: bazel test --test_output=errors //...
+
+      - name: Run Bazel tests on Windows
+        if: runner.os == 'Windows'
+        run: bazel --windows_enable_symlinks test --enable_runfiles --test_output=errors //...
