@@ -1,0 +1,44 @@
+load("//bun:defs.bzl", "bun_binary")
+load(":plugin_settings_test.bzl", "plugin_settings_test")
+
+bun_binary(
+    name = "invalid_plugin_flags",
+    build_flags = ["--minify"],
+    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    entry_point = "//tests:plugin-smoke.ts",
+    tags = ["manual"],
+)
+
+plugin_settings_test(
+    name = "plugin_flags_test",
+    message = "build_flags cannot be used with build_plugins",
+    target_under_test = ":invalid_plugin_flags",
+)
+
+bun_binary(
+    name = "unsafe_plugin_cross_compile",
+    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    entry_point = "//tests:plugin-smoke.ts",
+    tags = ["manual"],
+    target = "bun-darwin-arm64",
+)
+
+plugin_settings_test(
+    name = "plugin_cross_compile_guard_test",
+    message = "require platform_independent_plugins",
+    target_under_test = ":unsafe_plugin_cross_compile",
+)
+
+bun_binary(
+    name = "unsafe_plugin_runtime",
+    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    compile_runtime = "@bun_linux_arm64//:bin",
+    entry_point = "//tests:plugin-smoke.ts",
+    tags = ["manual"],
+)
+
+plugin_settings_test(
+    name = "plugin_runtime_guard_test",
+    message = "require platform_independent_plugins",
+    target_under_test = ":unsafe_plugin_runtime",
+)

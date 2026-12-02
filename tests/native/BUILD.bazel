@@ -1,0 +1,44 @@
+load("@aspect_bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("//bun:defs.bzl", "bun_test", "bun_vitest_file_tests")
+
+npm_link_all_packages(name = "node_modules")
+
+genrule(
+    name = "fixture",
+    outs = ["generated.txt"],
+    cmd = "echo generated > $@",
+)
+
+copy_to_directory(
+    name = "fixture_tree",
+    srcs = ["read-fixture.mjs"],
+)
+
+bun_test(
+    name = "adjacent_fixture_test",
+    srcs = [
+        "adjacent-fixture.test.mjs",
+        "tree-fixture-check.mjs",
+    ],
+    data = [
+        "source-fixture.txt",
+        ":fixture",
+        ":fixture_tree",
+        ":node_modules/vitest",
+    ],
+    env = {"GENERATED_FIXTURE": "$(rootpath :fixture)"},
+    shard_count = 2,
+)
+
+bun_vitest_file_tests(
+    name = "vitest",
+    config = "vitest.config.mts",
+    data = [
+        "guard.test.ts",
+        "package.json",
+        "vitest.config.mts",
+    ],
+    node_modules = ":node_modules",
+    test_files = ["guard.test.ts"],
+)

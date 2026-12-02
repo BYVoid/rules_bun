@@ -1,0 +1,8 @@
+load(":toolchains.bzl", "declare_bun_toolchains")
+
+toolchain_type(
+    name = "type",
+    visibility = ["//visibility:public"],
+)
+
+declare_bun_toolchains()

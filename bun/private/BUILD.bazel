@@ -1,0 +1,9 @@
+exports_files([
+    "native_test_launcher.sh.tpl",
+    "plugin_compile_runner.mjs",
+    "source_binary_launcher.sh.tpl",
+    "stage_native_test.mjs",
+    "staged_compile_runner.mjs",
+    "vitest_test_launcher.sh.tpl",
+    "vitest-runfiles-guard.mjs",
+])

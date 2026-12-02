@@ -1,0 +1,48 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("//bun:defs.bzl", "bun_binary")
+
+bun_binary(
+    name = "plugin_smoke_win",
+    testonly = True,
+    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    compile_runtime = "@bun_windows_x64//:bin",
+    define = ["process.env.PLUGIN_BUILD_MODE='compiled'"],
+    entry_point = "//tests:plugin-smoke.ts",
+    platform_independent_plugins = True,
+    target = "bun-windows-x64",
+)
+
+bun_binary(
+    name = "plugin_smoke_linux",
+    testonly = True,
+    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    compile_runtime = "@bun_linux_arm64//:bin",
+    define = ["process.env.PLUGIN_BUILD_MODE='compiled'"],
+    entry_point = "//tests:plugin-smoke.ts",
+    platform_independent_plugins = True,
+    target = "bun-linux-arm64",
+)
+
+py_test(
+    name = "plugin_runtime_test",
+    srcs = ["plugin_runtime_test.py"],
+    args = [
+        "$(rlocationpath :plugin_smoke_win)",
+        "$(rlocationpath @bun_windows_x64//:bin)",
+        "$(rlocationpath @bun_host//:bun)",
+        "$(rlocationpath //bun/private:plugin_compile_runner.mjs)",
+        "$(rlocationpath //tests:plugin-smoke-plugin.mjs)",
+        "$(rlocationpath //tests:plugin-smoke.ts)",
+        "$(rlocationpath :plugin_smoke_linux)",
+    ],
+    data = [
+        ":plugin_smoke_linux",
+        ":plugin_smoke_win",
+        "//bun/private:plugin_compile_runner.mjs",
+        "//tests:plugin-smoke.ts",
+        "//tests:plugin-smoke-plugin.mjs",
+        "@bun_host//:bun",
+        "@bun_windows_x64//:bin",
+    ],
+    deps = ["@rules_python//python/runfiles"],
+)
