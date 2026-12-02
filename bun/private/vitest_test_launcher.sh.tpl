@@ -5,7 +5,9 @@ self="$0"
 runfiles_dir="${RUNFILES_DIR:-}"
 manifest="${RUNFILES_MANIFEST_FILE:-}"
 
-if [[ -n "$runfiles_dir" && -d "$runfiles_dir" ]]; then
+if [[ -n "${TEST_SRCDIR:-}" && -d "$TEST_SRCDIR/${TEST_WORKSPACE:-_main}" ]]; then
+  runfiles_dir="$TEST_SRCDIR"
+elif [[ -n "$runfiles_dir" && -d "$runfiles_dir" ]]; then
   :
 elif [[ -n "$manifest" && -f "$manifest" ]]; then
   :
