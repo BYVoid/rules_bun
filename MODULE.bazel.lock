@@ -242,7 +242,7 @@
   "moduleExtensions": {
     "//bun:extensions.bzl%bun": {
       "general": {
-        "bzlTransitiveDigest": "w2iZ1HrzPf1gGnkSphoBEQtptnNVWC5x7DV/xRlfNik=",
+        "bzlTransitiveDigest": "jSeN4a1j09awQSSCmkbI/wYyoOn10rm71zu9+XOy8PM=",
         "usagesDigest": "qk1PDh3WICa0VONYKXJLsmWCesNJxz3Jkb/aH/voIeI=",
         "recordedInputs": [
           "REPO_MAPPING:,bazel_tools bazel_tools"
