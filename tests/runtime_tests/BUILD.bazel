@@ -1,10 +1,9 @@
-load("@rules_python//python:defs.bzl", "py_test")
-load("//bun:defs.bzl", "bun_binary")
+load("//bun:defs.bzl", "bun_binary", "bun_test")
 
 bun_binary(
     name = "plugin_smoke_win",
     testonly = True,
-    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    build_plugins = ["//tests:plugin-smoke-plugin.ts"],
     compile_runtime = "@bun_windows_x64//:bin",
     define = ["process.env.PLUGIN_BUILD_MODE='compiled'"],
     entry_point = "//tests:plugin-smoke.ts",
@@ -15,7 +14,7 @@ bun_binary(
 bun_binary(
     name = "plugin_smoke_linux",
     testonly = True,
-    build_plugins = ["//tests:plugin-smoke-plugin.mjs"],
+    build_plugins = ["//tests:plugin-smoke-plugin.ts"],
     compile_runtime = "@bun_linux_arm64//:bin",
     define = ["process.env.PLUGIN_BUILD_MODE='compiled'"],
     entry_point = "//tests:plugin-smoke.ts",
@@ -23,26 +22,23 @@ bun_binary(
     target = "bun-linux-arm64",
 )
 
-py_test(
+bun_test(
     name = "plugin_runtime_test",
-    srcs = ["plugin_runtime_test.py"],
-    args = [
-        "$(rlocationpath :plugin_smoke_win)",
-        "$(rlocationpath @bun_windows_x64//:bin)",
-        "$(rlocationpath @bun_host//:bun)",
-        "$(rlocationpath //bun/private:plugin_compile_runner.mjs)",
-        "$(rlocationpath //tests:plugin-smoke-plugin.mjs)",
-        "$(rlocationpath //tests:plugin-smoke.ts)",
-        "$(rlocationpath :plugin_smoke_linux)",
-    ],
+    srcs = ["plugin-runtime.test.ts"],
     data = [
         ":plugin_smoke_linux",
         ":plugin_smoke_win",
         "//bun/private:plugin_compile_runner.mjs",
         "//tests:plugin-smoke.ts",
-        "//tests:plugin-smoke-plugin.mjs",
-        "@bun_host//:bun",
+        "//tests:plugin-smoke-plugin.ts",
         "@bun_windows_x64//:bin",
     ],
-    deps = ["@rules_python//python/runfiles"],
+    env = {
+        "LINUX_OUTPUT": "$(rootpath :plugin_smoke_linux)",
+        "WINDOWS_OUTPUT": "$(rootpath :plugin_smoke_win)",
+        "WINDOWS_RUNTIME": "$(rootpath @bun_windows_x64//:bin)",
+        "PLUGIN_RUNNER": "$(rootpath //bun/private:plugin_compile_runner.mjs)",
+        "PLUGIN": "$(rootpath //tests:plugin-smoke-plugin.ts)",
+        "ENTRY": "$(rootpath //tests:plugin-smoke.ts)",
+    },
 )

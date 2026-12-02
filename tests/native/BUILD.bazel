@@ -12,14 +12,14 @@ genrule(
 
 copy_to_directory(
     name = "fixture_tree",
-    srcs = ["read-fixture.mjs"],
+    srcs = ["read-fixture.ts"],
 )
 
 bun_test(
     name = "adjacent_fixture_test",
     srcs = [
-        "adjacent-fixture.test.mjs",
-        "tree-fixture-check.mjs",
+        "adjacent-fixture.test.ts",
+        "tree-fixture-check.ts",
     ],
     data = [
         "source-fixture.txt",

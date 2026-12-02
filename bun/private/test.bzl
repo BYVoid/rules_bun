@@ -1,5 +1,7 @@
 """Bazel tests for suites written with Bun's native test runner."""
 
+load(":test_launcher.bzl", "SH_TOOLCHAIN", "test_executable")
+
 _MODULE_EXTENSIONS = [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"]
 
 def _test_path(file):
@@ -26,12 +28,12 @@ def _bun_test_impl(ctx):
             "{{TESTS}}": " ".join([_test_path(test) for test in tests]),
         },
     )
-    runfiles = ctx.runfiles(files = [bun, ctx.file._stage_test] + tests + ctx.files.data).merge_all([
+    runfiles = ctx.runfiles(files = [launcher, bun, ctx.file._stage_test] + tests + ctx.files.data).merge_all([
         target[DefaultInfo].default_runfiles
         for target in ctx.attr.srcs + ctx.attr.data
     ])
     return [
-        DefaultInfo(executable = launcher, runfiles = runfiles),
+        DefaultInfo(executable = test_executable(ctx, launcher), runfiles = runfiles),
         RunEnvironmentInfo(
             environment = {k: ctx.expand_location(v, ctx.attr.data + ctx.attr.srcs) for k, v in ctx.attr.env.items()},
             inherited_environment = ctx.attr.env_inherit,
@@ -41,6 +43,7 @@ def _bun_test_impl(ctx):
 bun_test = rule(
     implementation = _bun_test_impl,
     test = True,
+    toolchains = [SH_TOOLCHAIN],
     doc = """Run declared test modules with Bun. The working directory and import.meta
 paths are in a temporary staged workspace. TEST_SRCDIR and RUNFILES_DIR refer
 to Bazel's original runfiles. Staged writes (including snapshots) are discarded

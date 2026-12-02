@@ -1,5 +1,7 @@
 """Bun compilation, source launchers and Vitest rules."""
 
+load(":test_launcher.bzl", "SH_TOOLCHAIN", "test_executable")
+
 _BUN_TOOLCHAIN_TYPE = Label("//bun/toolchains:type")
 
 def _stage_path(file):
@@ -373,7 +375,7 @@ def _bun_vitest_test_impl(ctx):
 
     return [
         DefaultInfo(
-            executable = executable,
+            executable = test_executable(ctx, executable),
             runfiles = runfiles,
         ),
     ]
@@ -497,4 +499,5 @@ bun_vitest_test = rule(
         ),
     },
     test = True,
+    toolchains = [SH_TOOLCHAIN],
 )

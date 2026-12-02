@@ -1,9 +1,8 @@
-load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//bun:defs.bzl", "bun_binary")
+load("//bun:defs.bzl", "bun_binary", "bun_test")
 
 exports_files(
     [
-        "plugin-smoke-plugin.mjs",
+        "plugin-smoke-plugin.ts",
         "plugin-smoke.ts",
     ],
     visibility = ["//tests:__subpackages__"],
@@ -11,13 +10,14 @@ exports_files(
 
 bun_binary(
     name = "plugin_smoke_bin",
-    build_plugins = ["plugin-smoke-plugin.mjs"],
+    build_plugins = ["plugin-smoke-plugin.ts"],
     define = ["process.env.PLUGIN_BUILD_MODE='compiled'"],
     entry_point = "plugin-smoke.ts",
 )
 
-sh_test(
+bun_test(
     name = "plugin_smoke_test",
-    srcs = ["plugin-smoke.test.sh"],
+    srcs = ["plugin-smoke.test.ts"],
     data = [":plugin_smoke_bin"],
+    env = {"PLUGIN_BINARY": "$(rootpath :plugin_smoke_bin)"},
 )
